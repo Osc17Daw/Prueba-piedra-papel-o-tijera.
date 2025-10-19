@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Piedra, Papel o Tijera</title>
+  <style>
+    :root {
+      --bg-light: #f0f0f0;
+      --bg-dark: #1e1e1e;
+      --text-light: #333;
+      --text-dark: #eee;
+      --card-light: #fff;
+      --card-dark: #2c2c2c;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 50px;
+      background-color: var(--bg-light);
+      color: var(--text-light);
+      transition: background 0.3s, color 0.3s;
+    }
+
+    body.dark {
+      background-color: var(--bg-dark);
+      color: var(--text-dark);
+    }
+
+    h1 {
+      font-size: 3em;
+      margin-bottom: 20px;
+    }
+
+    button {
+      margin: 10px;
+      padding: 15px 30px;
+      font-size: 20px;
+      border: none;
+      border-radius: 8px;
+      background-color: #4CAF50;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    #resultado, #contador {
+      margin-top: 30px;
+      font-size: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      background-color: var(--card-light);
+      transition: background 0.3s;
+    }
+
+    body.dark #resultado,
+    body.dark #contador {
+      background-color: var(--card-dark);
+    }
+
+    #modoBtn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background-color: #555;
+    }
+  </style>
+</head>
+<body>
+  <button id="modoBtn" onclick="toggleModo()">🌙 Modo Oscuro</button>
+  <h1>🪨📄✂️ Piedra, Papel o Tijera</h1>
+  <div>
+    <button onclick="jugar('piedra')">🪨 Piedra</button>
+    <button onclick="jugar('papel')">📄 Papel</button>
+    <button onclick="jugar('tijera')">✂️ Tijera</button>
+  </div>
+
+  <div id="resultado"></div>
+  <div id="contador"></div>
+
+  <script>
+    let victorias = 0;
+    let derrotas = 0;
+    let empates = 0;
+
+    // Cargar resultados guardados
+    if (localStorage.getItem("victorias")) {
+      victorias = parseInt(localStorage.getItem("victorias"));
+      derrotas = parseInt(localStorage.getItem("derrotas"));
+      empates = parseInt(localStorage.getItem("empates"));
+    }
+
+    function actualizarContador() {
+      document.getElementById("contador").innerHTML =
+        `✅ Victorias: ${victorias} | ❌ Derrotas: ${derrotas} | 🤝 Empates: ${empates}`;
+    }
+
+    function jugar(jugador) {
+      const opciones = ['piedra', 'papel', 'tijera'];
+      const computadora = opciones[Math.floor(Math.random() * opciones.length)];
+      let resultado = `Tú elegiste <strong>${jugador}</strong><br>`;
+      resultado += `La computadora eligió <strong>${computadora}</strong><br>`;
+
+      if (jugador === computadora) {
+        resultado += "<strong>¡Empate!</strong>";
+        empates++;
+      } else if (
+        (jugador === 'piedra' && computadora === 'tijera') ||
+        (jugador === 'papel' && computadora === 'piedra') ||
+        (jugador === 'tijera' && computadora === 'papel')
+      ) {
+        resultado += "<strong style='color: green;'>¡Ganaste!</strong>";
+        victorias++;
+      } else {
+        resultado += "<strong style='color: red;'>Perdiste.</strong>";
+        derrotas++;
+      }
+
+      // Guardar en localStorage
+      localStorage.setItem("victorias", victorias);
+      localStorage.setItem("derrotas", derrotas);
+      localStorage.setItem("empates", empates);
+
+      document.getElementById("resultado").innerHTML = resultado;
+      actualizarContador();
+    }
+
+    function toggleModo() {
+      document.body.classList.toggle("dark");
+      const btn = document.getElementById("modoBtn");
+      btn.textContent = document.body.classList.contains("dark") ? "☀️ Modo Claro" : "🌙 Modo Oscuro";
+    }
+
+    actualizarContador();
+  </script>
+</body>
+</html>
